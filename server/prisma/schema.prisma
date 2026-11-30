@@ -1,0 +1,286 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model Hospital {
+  id          String           @id @default(uuid())
+  name        String
+  code        String           @unique
+  address     String?
+  phone       String?
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+  departments Department[]
+  doctors     Doctor[]
+  emergencies EmergencyEvent[]
+  users       User[]
+}
+
+model Department {
+  id                String           @id @default(uuid())
+  hospitalId        String
+  name              String
+  code              String
+  description       String?
+  avgConsultMinutes Int              @default(15)
+  isActive          Boolean          @default(true)
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
+  appointments      Appointment[]
+  hospital          Hospital         @relation(fields: [hospitalId], references: [id], onDelete: Cascade)
+  doctors           Doctor[]
+  emergencies       EmergencyEvent[]
+
+  @@unique([hospitalId, code])
+}
+
+model Doctor {
+  id                  String           @id @default(uuid())
+  userId              String?          @unique
+  hospitalId          String
+  departmentId        String
+  fullName            String
+  qualification       String?
+  specialization      String
+  roomNumber          String?
+  status              DoctorStatus     @default(AVAILABLE)
+  currentDelayMinutes Int              @default(0)
+  avgConsultMinutes   Int              @default(15)
+  isActive            Boolean          @default(true)
+  createdAt           DateTime         @default(now())
+  updatedAt           DateTime         @updatedAt
+  appointments        Appointment[]
+  consultations       Consultation[]
+  department          Department       @relation(fields: [departmentId], references: [id], onDelete: Cascade)
+  hospital            Hospital         @relation(fields: [hospitalId], references: [id], onDelete: Cascade)
+  schedules           DoctorSchedule[]
+  queueEntries        QueueEntry[]
+  user                User?            @relation(fields: [userId], references: [id], onDelete: SetNull)
+}
+
+model DoctorSchedule {
+  id                  String @id @default(uuid())
+  doctorId            String
+  dayOfWeek           Int
+  startTime           String
+  endTime             String
+  maxPatients         Int    @default(30)
+  slotDurationMinutes Int    @default(15)
+  doctor              Doctor @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+
+  @@unique([doctorId, dayOfWeek])
+}
+
+model User {
+  id                       String         @id @default(uuid())
+  hospitalId               String?
+  email                    String         @unique
+  password                 String
+  emailVerified            Boolean        @default(false)
+  emailVerificationToken   String?        @unique
+  emailVerificationExpires DateTime?
+  role                     Role           @default(PATIENT)
+  fullName                 String
+  phone                    String?
+  createdAt                DateTime       @default(now())
+  updatedAt                DateTime       @updatedAt
+  auditLogs                AuditLog[]
+  notifications            Notification[]
+  patient                  Patient?
+  doctor                   Doctor?
+  hospital                 Hospital?      @relation(fields: [hospitalId], references: [id])
+}
+
+model Patient {
+  id                String        @id @default(uuid())
+  userId            String        @unique
+  uhid              String        @unique
+  dateOfBirth       DateTime?
+  gender            String?
+  bloodGroup        String?
+  emergencyContact  String?
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+  address           String?
+  isProfileComplete Boolean?      @default(false)
+  appointments      Appointment[]
+  user              User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Appointment {
+  id                  String              @id @default(uuid())
+  appointmentNo       String              @unique
+  patientId           String
+  departmentId        String
+  doctorId            String
+  appointmentDate     DateTime            @db.Date
+  slotTime            String
+  status              AppointmentStatus   @default(BOOKED)
+  reason              String?
+  checkedInAt         DateTime?
+  cancelledAt         DateTime?
+  cancellationReason  String?
+  createdAt           DateTime            @default(now())
+  updatedAt           DateTime            @updatedAt
+  emailDeliveryStatus String?             @default("PENDING")
+  reminderSent        Boolean?            @default(false)
+  department          Department          @relation(fields: [departmentId], references: [id])
+  doctor              Doctor              @relation(fields: [doctorId], references: [id])
+  patient             Patient             @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  consultation        Consultation?
+  predictions         PredictionHistory[]
+  queueEntry          QueueEntry?
+
+  @@index([appointmentDate, doctorId])
+  @@index([patientId, appointmentDate])
+}
+
+model QueueEntry {
+  id                   String        @id @default(uuid())
+  appointmentId        String        @unique
+  doctorId             String
+  tokenNumber          Int
+  tokenCode            String
+  queueDate            DateTime      @db.Date
+  status               QueueStatus   @default(WAITING)
+  priority             PriorityLevel @default(NORMAL)
+  position             Int
+  patientsAhead        Int           @default(0)
+  estimatedWaitMinutes Int           @default(0)
+  expectedConsultTime  DateTime?
+  calledAt             DateTime?
+  servedAt             DateTime?
+  completedAt          DateTime?
+  createdAt            DateTime      @default(now())
+  updatedAt            DateTime      @updatedAt
+  appointment          Appointment   @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+  doctor               Doctor        @relation(fields: [doctorId], references: [id])
+
+  @@unique([doctorId, queueDate, tokenNumber])
+  @@index([doctorId, queueDate, status])
+}
+
+model Consultation {
+  id              String      @id @default(uuid())
+  appointmentId   String      @unique
+  doctorId        String
+  startedAt       DateTime    @default(now())
+  endedAt         DateTime?
+  durationMinutes Int?
+  notes           String?
+  diagnosis       String?
+  prescription    String?
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+  appointment     Appointment @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+  doctor          Doctor      @relation(fields: [doctorId], references: [id])
+}
+
+model EmergencyEvent {
+  id                 String        @id @default(uuid())
+  hospitalId         String
+  departmentId       String?
+  title              String
+  description        String?
+  priority           PriorityLevel @default(EMERGENCY)
+  delayImpactMinutes Int           @default(30)
+  isActive           Boolean       @default(true)
+  resolvedAt         DateTime?
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
+  department         Department?   @relation(fields: [departmentId], references: [id])
+  hospital           Hospital      @relation(fields: [hospitalId], references: [id], onDelete: Cascade)
+}
+
+model Notification {
+  id        String   @id @default(uuid())
+  userId    String
+  title     String
+  message   String
+  type      String   @default("INFO")
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, isRead])
+}
+
+model PredictionHistory {
+  id                   String      @id @default(uuid())
+  appointmentId        String
+  algorithm            String      @default("ADAPTIVE_HEURISTIC_V1")
+  predictedWaitMinutes Int
+  actualWaitMinutes    Int?
+  patientsAheadCount   Int
+  doctorDelayApplied   Int
+  confidenceScore      Float       @default(0.85)
+  recordedAt           DateTime    @default(now())
+  appointment          Appointment @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+}
+
+model AuditLog {
+  id        String   @id @default(uuid())
+  userId    String?
+  action    String
+  entity    String
+  entityId  String?
+  metadata  String?
+  createdAt DateTime @default(now())
+  user      User?    @relation(fields: [userId], references: [id])
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model HospitalSetting {
+  id                       String   @id @default(dbgenerated("(uuid_generate_v4())::text"))
+  hospitalCode             String   @unique @default("MQ-METRO")
+  missedGracePeriodMinutes Int      @default(15)
+  reminderLeadHours        Int      @default(24)
+  defaultConsultMinutes    Int      @default(15)
+  allowPatientReentry      Boolean  @default(true)
+  aiModelEnabled           Boolean  @default(true)
+  updatedAt                DateTime @default(now())
+}
+
+enum Role {
+  PATIENT
+  ADMIN
+  DOCTOR
+}
+
+enum AppointmentStatus {
+  BOOKED
+  CHECKED_IN
+  WAITING
+  CONSULTING
+  COMPLETED
+  CANCELLED
+  NO_SHOW
+}
+
+enum QueueStatus {
+  WAITING
+  CALLED
+  CONSULTING
+  COMPLETED
+  SKIPPED
+  CANCELLED
+}
+
+enum DoctorStatus {
+  AVAILABLE
+  ON_BREAK
+  OFF_DUTY
+  EMERGENCY_LEAVE
+}
+
+enum PriorityLevel {
+  NORMAL
+  URGENT
+  EMERGENCY
+}

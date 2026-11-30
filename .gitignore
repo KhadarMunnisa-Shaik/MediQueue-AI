@@ -1,0 +1,56 @@
+node_modules
+.env
+dist
+build
+.DS_Store
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+coverage
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+!**/.env.example
+
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+build/
+coverage/
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+
+# Backup files
+*.before-*
+*.backup*
+*.bak
+*.old
+
+# Temporary diagnostic files
+*-temp.*
+*temp*.mjs
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Local Salesforce CLI state
+.sf/
+
+# Local backup copies not intended for GitHub
+*.consultation-backup
+*.reinsert-backup
+
+# Local database diagnostic scripts
+/server/app-prisma-test.mjs
+/server/db-connection-test.mjs
+/server/db-user-query-test.mjs
+/server/inspect-db-config.mjs
