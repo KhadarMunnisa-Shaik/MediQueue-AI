@@ -56,6 +56,13 @@ export default function LandingPage() {
       badge: 'Step 4: Clinical Consultation',
       icon: <Activity color="var(--info)" size={28} />,
     },
+    {
+      step: '05',
+      title: 'Dedicated Doctor Consultation Portal',
+      desc: 'Doctors access their assigned patient queue, start consultations only after a patient has been called, record diagnosis, prescriptions and consultation notes, and complete the consultation.',
+      badge: 'Step 5: Doctor Workspace',
+      icon: <Stethoscope color="#2563eb" size={28} />,
+    },
   ];
 
   const faqs = [
@@ -144,6 +151,13 @@ export default function LandingPage() {
           >
             Staff & Admin
           </button>
+          <button
+            className="btn-outline"
+            style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '0.85rem', padding: '8px 14px' }}
+            onClick={() => navigate('/doctor/login')}
+          >
+            <Stethoscope size={16} /> Doctor Portal
+          </button>
         </div>
       </header>
 
@@ -225,7 +239,7 @@ export default function LandingPage() {
 
         {/* Portal Cards Section */}
         <section style={{ maxWidth: '1100px', margin: '0 auto 80px', padding: '0 24px' }}>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(360px, 1fr))', gap: '28px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '28px' }}>
             {/* Patient Portal Card */}
             <div className="card" style={{ padding: '36px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', border: '1px solid var(--border)' }}>
               <div>
@@ -263,6 +277,44 @@ export default function LandingPage() {
                 </button>
                 <button className="btn-outline" style={{ flex: 1, padding: '12px' }} onClick={() => navigate('/patient/register')}>
                   Register
+                </button>
+              </div>
+            </div>
+
+            {/* Doctor Portal Card */}
+            <div className="card" style={{ padding: '36px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', border: '1px solid #bfdbfe', background: '#ffffff' }}>
+              <div>
+                <div style={{
+                  background: '#eff6ff',
+                  width: '56px',
+                  height: '56px',
+                  borderRadius: '14px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  marginBottom: '20px',
+                }}>
+                  <Stethoscope color="#2563eb" size={30} />
+                </div>
+                <h3 style={{ fontSize: '1.4rem', fontWeight: '700', marginBottom: '10px' }}>Doctor Consultation Portal</h3>
+                <p style={{ color: 'var(--text-muted)', fontSize: '0.95rem', lineHeight: 1.6, marginBottom: '24px' }}>
+                  Access your assigned patient queue, attend patients called by hospital staff, and securely maintain consultation records from your dedicated doctor dashboard.
+                </p>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginBottom: '28px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '0.88rem' }}>
+                    <CheckCircle size={17} color="#2563eb" /> View assigned patients and live queue
+                  </div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '0.88rem' }}>
+                    <CheckCircle size={17} color="#2563eb" /> Start consultations after patient call
+                  </div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '0.88rem' }}>
+                    <CheckCircle size={17} color="#2563eb" /> Record diagnosis and prescriptions
+                  </div>
+                </div>
+              </div>
+              <div>
+                <button className="btn-primary" style={{ width: '100%', padding: '12px' }} onClick={() => navigate('/doctor/login')}>
+                  Doctor Sign In
                 </button>
               </div>
             </div>
@@ -597,6 +649,17 @@ export default function LandingPage() {
                 <li><a href="/admin/login" style={{ color: '#94a3b8' }}>Consultation Room Calling</a></li>
                 <li><a href="/admin/login" style={{ color: '#94a3b8' }}>Emergency Triage Diverter</a></li>
                 <li><a href="/admin/login" style={{ color: '#94a3b8' }}>No-Show & Queue Reinsertion</a></li>
+              </ul>
+            </div>
+
+            {/* Doctor Services */}
+            <div>
+              <h5 style={{ color: '#ffffff', fontSize: '0.95rem', fontWeight: '700', marginBottom: '14px' }}>Doctor Services</h5>
+              <ul style={{ listStyle: 'none', fontSize: '0.85rem', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                <li><a href="/doctor/login" style={{ color: '#94a3b8' }}>Doctor Sign In</a></li>
+                <li><a href="/doctor/login" style={{ color: '#94a3b8' }}>Assigned Patient Queue</a></li>
+                <li><a href="/doctor/login" style={{ color: '#94a3b8' }}>Consultation Records</a></li>
+                <li><a href="/doctor/login" style={{ color: '#94a3b8' }}>Diagnosis & Prescriptions</a></li>
               </ul>
             </div>
 
